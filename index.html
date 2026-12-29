@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- SPL-01: "Emplyee" and "Managment" -->
+  <title>Emplyee Data Managment Portal</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <!-- UI-01: Logo overlaps brand text -->
+        <div class="brand-logo" aria-hidden="true">EH</div>
+        <div class="brand-text">
+          <!-- SPL-02: "EmplyeeHub" -->
+          <span class="brand-name">EmplyeeHub</span>
+          <span class="brand-sub">HR Operations</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <!-- SPL-03: "Dashbord" -->
+        <button type="button" class="nav-item" data-view="dashboard">
+          <span class="nav-icon" aria-hidden="true">📊</span>
+          <span>Dashbord</span>
+        </button>
+        <!-- SPL-04: "Employess" -->
+        <button type="button" class="nav-item active" data-view="employees">
+          <span class="nav-icon" aria-hidden="true">👥</span>
+          <span>Employess</span>
+        </button>
+        <!-- SPL-05: "Departmants" -->
+        <button type="button" class="nav-item" data-view="departments">
+          <span class="nav-icon" aria-hidden="true">🏢</span>
+          <span>Departmants</span>
+        </button>
+        <!-- SPL-06: "Attandance" -->
+        <button type="button" class="nav-item" data-view="attendance">
+          <span class="nav-icon" aria-hidden="true">🕒</span>
+          <span>Attandance</span>
+        </button>
+        <!-- SPL-07: "Setings" -->
+        <button type="button" class="nav-item" data-view="settings">
+          <span class="nav-icon" aria-hidden="true">⚙️</span>
+          <span>Setings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="avatar">HR</div>
+          <div class="user-meta">
+            <strong>Priya Nair</strong>
+            <span>HR Admin</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-title">
+          <!-- SPL-08: "Emplyee Directory" -->
+          <h1 id="page-title">Emplyee Directory</h1>
+          <!-- SPL-09: "orgnize", "companys" -->
+          <p id="page-subtitle">Manage, track, and orgnize your companys workforce data</p>
+        </div>
+
+        <div class="topbar-actions">
+          <!-- UI-02: Invisible bell icon (white text on white background) -->
+          <button type="button" class="icon-btn notif-btn" id="notif-btn" title="Notifications" aria-label="Notifications">
+            🔔
+          </button>
+          <span class="role-badge">Admin Workspace</span>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Dashboard View -->
+        <section id="view-dashboard" class="view-section" hidden>
+          <div class="panel">
+            <h2>Workforce Overview</h2>
+            <p class="muted">Quick summary of static employee records across all offices.</p>
+            <div class="dashboard-grid" id="dashboard-summary"></div>
+          </div>
+        </section>
+
+        <!-- Employees View (Default) -->
+        <section id="view-employees" class="view-section">
+          <!-- KPI Row -->
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <!-- SPL-16: "Activ Employees" -->
+              <span class="kpi-label">Activ Employees</span>
+              <!-- VAL-19: Displays total employees instead of only Active -->
+              <strong class="kpi-value" id="kpi-active">0</strong>
+              <span class="kpi-note">Currently on payroll</span>
+            </article>
+
+            <!-- UI-03: Mismatched card height -->
+            <article class="kpi-card kpi-card-tall">
+              <!-- UI-04: Low contrast text on white background -->
+              <span class="kpi-label low-contrast-label">On Leave</span>
+              <strong class="kpi-value" id="kpi-leave">0</strong>
+              <span class="kpi-note">Approved leave requests</span>
+            </article>
+
+            <article class="kpi-card">
+              <span class="kpi-label">Departments</span>
+              <strong class="kpi-value" id="kpi-departments">0</strong>
+              <span class="kpi-note">Active business units</span>
+            </article>
+
+            <article class="kpi-card">
+              <!-- SPL-17: "Total Payroll (Montly)" -->
+              <span class="kpi-label">Total Payroll (Montly)</span>
+              <strong class="kpi-value" id="kpi-payroll">$0</strong>
+              <span class="kpi-note">Estimated monthly cost</span>
+            </article>
+          </div>
+
+          <!-- Toolbar -->
+          <!-- UI-19: Fixed min-width causes horizontal overflow on mobile -->
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <div class="search-wrap">
+                <!-- SPL-12: "Serach", "emial" -->
+                <!-- VAL-16: Search ignores Employee ID even though placeholder promises it -->
+                <input
+                  type="search"
+                  id="search-input"
+                  placeholder="Serach by name, emial or ID..."
+                  aria-label="Search employees"
+                />
+              </div>
+
+              <!-- UI-07: Excessively wide dropdown pushing status filter awkwardly -->
+              <select id="filter-department" class="filter-select dept-filter-wide" aria-label="Filter by department">
+                <option value="All">All Departments</option>
+              </select>
+
+              <select id="filter-status" class="filter-select" aria-label="Filter by status">
+                <option value="All">All Statuses</option>
+                <option value="Active">Active</option>
+                <option value="On Leave">On Leave</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+
+              <!-- VAL-15: Does not clear search input -->
+              <button type="button" class="btn btn-secondary" id="reset-filters-btn">
+                Reset Filters
+              </button>
+            </div>
+
+            <!-- UI-05: Clipped/misaligned export button container -->
+            <div class="toolbar-right">
+              <!-- SPL-11: "Exprt CSV" -->
+              <button type="button" class="btn btn-outline export-btn-bug" id="export-csv-btn">
+                Exprt CSV
+              </button>
+              <!-- SPL-10: "+ Add Emplyee" -->
+              <!-- UI-06: Red hover state instead of blue -->
+              <button type="button" class="btn btn-primary add-emp-btn" id="add-employee-btn">
+                + Add Emplyee
+              </button>
+            </div>
+          </div>
+
+          <!-- Table Card -->
+          <div class="table-card">
+            <div tabindex="0" role="region" aria-labelledby="employee-table-caption" class="table-wrapper">
+              <table id="employee-table">
+                <caption id="employee-table-caption" class="sr-only">Employee directory records</caption>
+                <thead>
+                  <tr>
+                    <th data-sort="id" class="sortable">Emp ID</th>
+                    <th data-sort="name" class="sortable">Full Name</th>
+                    <th data-sort="email">Email</th>
+                    <th data-sort="department" class="sortable">Department</th>
+                    <!-- SPL-13: "Desigination" -->
+                    <th data-sort="role">Desigination</th>
+                    <!-- SPL-14: "Salry" & UI-08: Inconsistent font family & UI-09: right-aligned header vs left-aligned body -->
+                    <th data-sort="salary" class="sortable salary-col-header">Salry ⇅</th>
+                    <!-- SPL-15: "Joining Dtae" -->
+                    <th data-sort="joinDate" class="sortable">Joining Dtae</th>
+                    <th data-sort="status">Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="employee-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="table-footer">
+              <span id="record-count">Showing 0 employees</span>
+              <div class="pagination-mock">
+                <button type="button" class="page-btn" disabled>Prev</button>
+                <span class="page-indicator">Page 1 of 1</span>
+                <button type="button" class="page-btn" disabled>Next</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Departments View -->
+        <section id="view-departments" class="view-section" hidden>
+          <div class="panel">
+            <h2>Departments Directory</h2>
+            <p class="muted">Overview of headcount and allocated budget by department.</p>
+            <!-- UI-20: Card 2 has sharp corners and oversized shadow -->
+            <div class="dept-grid" id="departments-grid"></div>
+          </div>
+        </section>
+
+        <!-- Attendance View -->
+        <section id="view-attendance" class="view-section" hidden>
+          <div class="panel">
+            <h2>Attendance Snapshot</h2>
+            <p class="muted">Static daily attendance status for active team members.</p>
+            <div class="table-wrapper simple-table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Employee</th>
+                    <th>Department</th>
+                    <th>Check-In</th>
+                    <th>Check-Out</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="attendance-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Settings View -->
+        <section id="view-settings" class="view-section" hidden>
+          <div class="panel">
+            <h2>Portal Settings</h2>
+            <p class="muted">Static configuration preview for the Employee Data Management Portal.</p>
+            <div class="settings-list">
+              <div class="setting-row">
+                <div>
+                  <strong>Company Name</strong>
+                  <p class="muted">Displayed on exported CSV reports and headers.</p>
+                </div>
+                <input type="text" value="EmployeeHub Technologies" />
+              </div>
+              <div class="setting-row">
+                <div>
+                  <strong>Default Currency</strong>
+                  <p class="muted">Used for salary formatting across tables.</p>
+                </div>
+                <select>
+                  <option selected>USD ($)</option>
+                  <option>EUR (€)</option>
+                  <option>INR (₹)</option>
+                </select>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <strong>Email Notifications</strong>
+                  <p class="muted">Send weekly HR digest summaries.</p>
+                </div>
+                <input type="checkbox" checked />
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- UI-18: Footer overlaps table footer via negative margin -->
+      <!-- SPL-20: "EmplyeeHub", "rigths", "reservd" -->
+      <footer class="app-footer">
+        <p>© 2026 EmplyeeHub. All rigths reservd.</p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Add / Edit Employee Modal -->
+  <dialog id="employee-modal" class="modal-dialog" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <!-- SPL-18: "Register New Emplyee" -->
+        <h2 id="modal-title">Register New Emplyee</h2>
+        <!-- UI-14: Close button positioned outside top-right edge -->
+        <button type="button" class="modal-close-btn" id="close-modal-btn" aria-label="Close modal">×</button>
+      </div>
+
+      <!-- VAL-03: novalidate disables native browser validation -->
+      <form id="employee-form" novalidate>
+        <!-- VAL-13: Error banner persists across modal reopen -->
+        <div id="form-error-banner" class="error-banner" hidden></div>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="emp-id">Employee ID <span class="req">*</span></label>
+            <!-- VAL-05: Duplicate IDs allowed -->
+            <input type="text" id="emp-id" name="empId" placeholder="e.g. EMP-113" />
+          </div>
+
+          <div class="form-field">
+            <label for="emp-name">Full Name <span class="req">*</span></label>
+            <!-- VAL-01 & VAL-02: Allows numbers/special chars & no maxlength -->
+            <input type="text" id="emp-name" name="fullName" placeholder="Enter full name" />
+          </div>
+
+          <div class="form-field">
+            <label for="emp-email">Work Email <span class="req">*</span></label>
+            <!-- VAL-03 & VAL-04: Weak email validation & duplicate emails allowed -->
+            <input type="email" id="emp-email" name="email" placeholder="name@company.com" />
+          </div>
+
+          <!-- UI-16: Narrower phone input breaking 2-column symmetry -->
+          <div class="form-field phone-field-narrow">
+            <label for="emp-phone">Phone Number <span class="req">*</span></label>
+            <!-- VAL-06: Accepts letters and short numbers -->
+            <input type="text" id="emp-phone" name="phone" placeholder="+1 555-0100" />
+          </div>
+
+          <div class="form-field">
+            <label for="emp-department">Department <span class="req">*</span></label>
+            <!-- VAL-12: Placeholder option can be submitted -->
+            <select id="emp-department" name="department">
+              <option value="-- Select Department --">-- Select Department --</option>
+              <option value="Engineering">Engineering</option>
+              <option value="Human Resources">Human Resources</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Finance">Finance</option>
+              <option value="Operations">Operations</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="emp-role">Designation <span class="req">*</span></label>
+            <input type="text" id="emp-role" name="role" placeholder="e.g. QA Engineer" />
+          </div>
+
+          <div class="form-field">
+            <label for="emp-salary">Annual Salary (USD) <span class="req">*</span></label>
+            <!-- VAL-07 & VAL-08: Allows negative, zero, decimals -->
+            <input type="number" id="emp-salary" name="salary" placeholder="75000" step="any" />
+          </div>
+
+          <div class="form-field">
+            <label for="emp-join-date">Joining Date <span class="req">*</span></label>
+            <!-- VAL-09 & VAL-10: Allows future dates and year 1900 -->
+            <input type="date" id="emp-join-date" name="joinDate" />
+          </div>
+
+          <div class="form-field">
+            <label for="emp-status">Employment Status</label>
+            <!-- VAL-14: Resets to Active when editing an employee -->
+            <select id="emp-status" name="status">
+              <option value="Active">Active</option>
+              <option value="On Leave">On Leave</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <!-- SPL-19: "Emergancy Contact" -->
+            <!-- VAL-11: Visually required (*) but optional in validation -->
+            <label for="emp-emergency">Emergancy Contact <span class="req">*</span></label>
+            <input type="text" id="emp-emergency" name="emergencyContact" placeholder="Contact name & phone" />
+          </div>
+        </div>
+
+        <!-- UI-15: Swapped visual styling for Cancel (primary blue) vs Save (plain ghost) -->
+        <div class="modal-footer">
+          <!-- VAL-17: Clear button does not reset Email & Salary -->
+          <button type="button" class="btn btn-secondary" id="clear-form-btn">Clear Form</button>
+          <div class="modal-footer-right">
+            <button type="submit" class="btn btn-ghost-save" id="save-employee-btn">Save Employee</button>
+            <button type="button" class="btn btn-primary" id="cancel-modal-btn">Cancel</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Delete Confirmation Modal -->
+  <dialog id="delete-modal" class="modal-dialog modal-sm" aria-labelledby="delete-title">
+    <div class="modal-card delete-card">
+      <div class="delete-header">
+        <!-- UI-17: Broken image path -->
+        <img src="./assets/missing-warning.png" alt="warning" class="broken-warning-img" />
+        <h2 id="delete-title">Confirm Deletion</h2>
+      </div>
+      <p id="delete-message">Are you sure you want to remove this employee record?</p>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancel-delete-btn">Keep Record</button>
+        <button type="button" class="btn btn-danger" id="confirm-delete-btn">Delete</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
